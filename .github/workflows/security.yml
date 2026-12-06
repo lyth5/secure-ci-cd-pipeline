@@ -1,0 +1,50 @@
+name: Security Gates
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:<PINNED_TAG> \
+            semgrep scan --config p/ci --error --metrics=off /src/app
+
+  sca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Grype on dependencies
+        run: |
+          docker run --rm -v "$PWD:/src" anchore/grype:<PINNED_TAG> \
+            dir:/src/app --fail-on high --only-fixed
+
+  container-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t secure-app:scan -f app/Dockerfile app/
+      - name: Trivy image scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:<PINNED_TAG> image --severity HIGH,CRITICAL \
+            --ignore-unfixed --exit-code 1 secure-app:scan
