@@ -1,0 +1,45 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+
+# Docker
+*.tar
+
+# Data & Models
+ml/data/
+ml/models/
+*.joblib
+*.pkl
+
+# Reports
+*.sarif
+*.json.gz
+
+# OS
+.DS_Store
+Thumbs.db
+gitleaks_*.tar.gz
+gitleaks_*.tar.gz
+LICENSE
+gitleaks_*.tar.gz
+LICENSE
+app/fake_secret.txt
+*.sarif
+gitleaks_*.tar.gz
+LICENSE
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.tar.gz
+diag.txt
