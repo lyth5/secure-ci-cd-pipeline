@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  SEMGREP_IMAGE: semgrep/semgrep@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1
+  GRYPE_IMAGE: anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
+
 jobs:
   sast:
     runs-on: ubuntu-latest
@@ -19,8 +23,8 @@ jobs:
           persist-credentials: false
       - name: Semgrep
         run: |
-          docker run --rm -v "$PWD:/src" semgrep/semgrep:<PINNED_TAG> \
-            semgrep scan --config p/ci --error --metrics=off /src/app
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" \
+            semgrep scan --config p/ci --error --metrics=off app
 
   sca:
     runs-on: ubuntu-latest
@@ -29,9 +33,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Grype on dependencies
+      - name: Grype (dependencies)
         run: |
-          docker run --rm -v "$PWD:/src" anchore/grype:<PINNED_TAG> \
+          docker run --rm -v "$PWD:/src" "$GRYPE_IMAGE" \
             dir:/src/app --fail-on high --only-fixed
 
   container-scan:
@@ -42,9 +46,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Build image
-        run: docker build -t secure-app:scan -f app/Dockerfile app/
-      - name: Trivy image scan
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:<PINNED_TAG> image --severity HIGH,CRITICAL \
-            --ignore-unfixed --exit-code 1 secure-app:scan
+          docker build -t secure-app:scan -f app/Dockerfile app/
+          docker save secure-app:scan -o img.tar
+      - name: Grype (image)
+        run: |
+          docker run --rm -v "$PWD:/src" "$GRYPE_IMAGE" \
+            docker-archive:/src/img.tar --fail-on high --only-fixed
