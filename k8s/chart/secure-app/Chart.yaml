@@ -1,0 +1,6 @@
+apiVersion: v2
+name: secure-app
+description: Demo FastAPI service with a hardened pod spec
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
