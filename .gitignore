@@ -43,3 +43,7 @@ __pycache__/
 .env
 *.tar.gz
 diag.txt
+
+data/
+*.zip
+.venv/

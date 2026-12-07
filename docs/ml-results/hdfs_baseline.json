@@ -1,0 +1,29 @@
+{
+  "dataset": "Loghub HDFS_v1 (Event occurrence matrix)",
+  "seed": 42,
+  "split": "60/20/20 stratified; fit on normal train only; threshold tuned on validation",
+  "n_blocks": 575061,
+  "n_anomalies": 16838,
+  "versions": {
+    "python": "3.14.4",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "results": [
+    {
+      "model": "IsolationForest",
+      "precision": 0.0601,
+      "recall": 0.9843,
+      "f1": 0.1133,
+      "auc_roc": 0.702,
+      "fpr": 0.4642,
+      "tp": 3315,
+      "fp": 51825,
+      "fn": 53,
+      "tn": 59820,
+      "threshold": 0.35491986102062373,
+      "fit_seconds": 2.3
+    }
+  ]
+}
