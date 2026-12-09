@@ -1,0 +1,7 @@
+PASS  signed image with limits: admitted
+PASS  image from another publisher: denied
+      Error from server: error when creating "STDIN": admission webhook "ivpol.validate.kyverno.svc-fail-finegrained-require-signed-images" denied the request: Policy require-signed-images failed: image must be signed by the release workflow of lyth5/secure-ci-cd-pipeline; verification details: image "ghc
+PASS  signed image, no limits: denied
+      Error from server: error when creating "STDIN": admission webhook "vpol.validate.kyverno.svc-fail" denied the request: Policy require-limits-readonly-rootfs failed: every container must set cpu and memory limits
+PASS  mutable tag, no digest: denied
+      Error from server: error when creating "STDIN": admission webhook "ivpol.validate.kyverno.svc-fail-finegrained-require-signed-images" denied the request: Policy require-signed-images failed: image ghcr.io/lyth5/secure-ci-cd-pipeline:latest does not have a digest
