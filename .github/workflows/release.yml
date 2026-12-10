@@ -3,6 +3,9 @@ name: Release (build, SBOM, sign)
 on:
   push:
     branches: ["main"]
+    paths:
+      - "app/**"
+      - ".github/workflows/release.yml"
 
 permissions:
   contents: read
