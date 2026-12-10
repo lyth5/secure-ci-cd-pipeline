@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dora-exporter
+  namespace: monitoring
+  labels:
+    app: dora-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dora-exporter
+  template:
+    metadata:
+      labels:
+        app: dora-exporter
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: exporter
+          image: "@@PY_IMAGE@@"
+          command: ["python", "-u", "/app/dora_exporter.py"]
+          env:
+            - {name: REPO, value: lyth5/secure-ci-cd-pipeline}
+            - {name: WORKFLOW, value: release.yml}
+            - {name: INTERVAL, value: "300"}
+            - {name: PORT, value: "8000"}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+          ports:
+            - {name: metrics, containerPort: 8000}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 10
+          volumeMounts:
+            - {name: src, mountPath: /app, readOnly: true}
+      volumes:
+        - name: src
+          configMap:
+            name: dora-exporter-src
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dora-exporter
+  namespace: monitoring
+  labels:
+    app: dora-exporter
+spec:
+  selector:
+    app: dora-exporter
+  ports:
+    - {name: metrics, port: 8000, targetPort: metrics}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: dora-exporter
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  selector:
+    matchLabels:
+      app: dora-exporter
+  endpoints:
+    - {port: metrics, interval: 60s}
